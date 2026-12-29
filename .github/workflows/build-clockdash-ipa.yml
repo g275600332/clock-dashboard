@@ -68,10 +68,15 @@ jobs:
               super.viewDidLoad()
               UIApplication.shared.isIdleTimerDisabled = true
               view.backgroundColor = .black
+              view.layer.cornerRadius = 0
+              view.layer.masksToBounds = false
               let cfg = WKWebViewConfiguration()
               cfg.allowsInlineMediaPlayback = true
               cfg.setURLSchemeHandler(SchemeHandler(), forURLScheme: "app")
-              web = WKWebView(frame: view.bounds, configuration: cfg)
+              web = WKWebView(frame: view.bounds.insetBy(dx: -4, dy: -4), configuration: cfg)
+              web.layer.cornerRadius = 0
+              web.layer.masksToBounds = false
+              web.scrollView.layer.cornerRadius = 0
               web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
               web.backgroundColor = .black
               web.isOpaque = false
@@ -84,6 +89,8 @@ jobs:
             var window: UIWindow?
             func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
               window = UIWindow(frame: UIScreen.main.bounds)
+              window?.layer.cornerRadius = 0
+              window?.layer.masksToBounds = false
               window?.rootViewController = VC()
               window?.makeKeyAndVisible()
               return true
@@ -103,7 +110,7 @@ jobs:
           <key>CFBundleDisplayName</key><string>天气时钟</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleShortVersionString</key><string>1.0</string>
-          <key>CFBundleVersion</key><string>2</string>
+          <key>CFBundleVersion</key><string>3</string>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>LSRequiresIPhoneOS</key><true/>
           <key>UIStatusBarHidden</key><true/>
@@ -119,4 +126,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create clockdash-ipa-v2 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v2" --notes "Fixed black screen via WKURLSchemeHandler app://local/ for LiveContainer sideloading."
+          gh release create clockdash-ipa-v3 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v3" --notes "Square corners: zero cornerRadius/masksToBounds on window, root view, WKWebView and scrollView, web frame expanded 4pt."
