@@ -5,7 +5,7 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -27,7 +27,41 @@ jobs:
           cat > main.swift <<'SWIFT'
           import UIKit
           import WebKit
-          class VC: UIViewController, WKNavigationDelegate {
+          class SchemeHandler: NSObject, WKURLSchemeHandler {
+            func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+              guard let url = task.request.url else { task.didFailWithError(NSError(domain: "app", code: 400)); return }
+              var path = url.path
+              if path == "/" || path.isEmpty { path = "/index.html" }
+              let rel = String(path.dropFirst())
+              guard let resURL = Bundle.main.resourceURL else { task.didFailWithError(NSError(domain: "app", code: 404)); return }
+              let fileURL = resURL.appendingPathComponent(rel)
+              guard FileManager.default.fileExists(atPath: fileURL.path), let data = try? Data(contentsOf: fileURL) else {
+                task.didFailWithError(NSError(domain: "app", code: 404)); return
+              }
+              let mime: String
+              switch (fileURL.pathExtension.lowercased()) {
+              case "html": mime = "text/html; charset=utf-8"
+              case "js", "mjs": mime = "text/javascript; charset=utf-8"
+              case "css": mime = "text/css; charset=utf-8"
+              case "json": mime = "application/json"
+              case "png": mime = "image/png"
+              case "jpg", "jpeg": mime = "image/jpeg"
+              case "svg": mime = "image/svg+xml"
+              case "woff2": mime = "font/woff2"
+              case "woff": mime = "font/woff"
+              case "ttf": mime = "font/ttf"
+              case "ico": mime = "image/x-icon"
+              case "webmanifest": mime = "application/manifest+json"
+              default: mime = "application/octet-stream"
+              }
+              let resp = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": mime, "Content-Length": String(data.count), "Access-Control-Allow-Origin": "*"])!
+              task.didReceive(resp)
+              task.didReceive(data)
+              task.didFinish()
+            }
+            func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+          }
+          class VC: UIViewController {
             var web: WKWebView!
             override var prefersStatusBarHidden: Bool { true }
             override func viewDidLoad() {
@@ -36,16 +70,14 @@ jobs:
               view.backgroundColor = .black
               let cfg = WKWebViewConfiguration()
               cfg.allowsInlineMediaPlayback = true
+              cfg.setURLSchemeHandler(SchemeHandler(), forURLScheme: "app")
               web = WKWebView(frame: view.bounds, configuration: cfg)
               web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
               web.backgroundColor = .black
               web.isOpaque = false
               web.scrollView.bounces = false
-              web.navigationDelegate = self
               view.addSubview(web)
-              if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
-                web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
-              }
+              web.load(URLRequest(url: URL(string: "app://local/index.html")!))
             }
           }
           class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -71,7 +103,7 @@ jobs:
           <key>CFBundleDisplayName</key><string>天气时钟</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleShortVersionString</key><string>1.0</string>
-          <key>CFBundleVersion</key><string>1</string>
+          <key>CFBundleVersion</key><string>2</string>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>LSRequiresIPhoneOS</key><true/>
           <key>UIStatusBarHidden</key><true/>
@@ -87,5 +119,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete clockdash-ipa-v1 --yes --cleanup-tag || true
-          gh release create clockdash-ipa-v1 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA" --notes "Built from teojs/clock-dashboard for LiveContainer sideloading."
+          gh release create clockdash-ipa-v2 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v2" --notes "Fixed black screen via WKURLSchemeHandler app://local/ for LiveContainer sideloading."
