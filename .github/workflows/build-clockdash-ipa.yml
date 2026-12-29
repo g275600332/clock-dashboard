@@ -1,0 +1,91 @@
+name: Build Clock Dashboard IPA
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build web app
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm build
+          ls dist
+      - name: Build unsigned iOS shell
+        run: |
+          mkdir -p Payload/ClockDashboard.app
+          cp -R dist/. Payload/ClockDashboard.app/
+          cat > main.swift <<'SWIFT'
+          import UIKit
+          import WebKit
+          class VC: UIViewController, WKNavigationDelegate {
+            var web: WKWebView!
+            override var prefersStatusBarHidden: Bool { true }
+            override func viewDidLoad() {
+              super.viewDidLoad()
+              UIApplication.shared.isIdleTimerDisabled = true
+              view.backgroundColor = .black
+              let cfg = WKWebViewConfiguration()
+              cfg.allowsInlineMediaPlayback = true
+              web = WKWebView(frame: view.bounds, configuration: cfg)
+              web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+              web.backgroundColor = .black
+              web.isOpaque = false
+              web.scrollView.bounces = false
+              web.navigationDelegate = self
+              view.addSubview(web)
+              if let url = Bundle.main.url(forResource: "index", withExtension: "html") {
+                web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+              }
+            }
+          }
+          class AppDelegate: UIResponder, UIApplicationDelegate {
+            var window: UIWindow?
+            func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+              window = UIWindow(frame: UIScreen.main.bounds)
+              window?.rootViewController = VC()
+              window?.makeKeyAndVisible()
+              return true
+            }
+          }
+          UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(AppDelegate.self))
+          SWIFT
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          xcrun swiftc -sdk "$SDK" -target arm64-apple-ios15.0 -O -o Payload/ClockDashboard.app/ClockDashboard main.swift
+          cat > Payload/ClockDashboard.app/Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleExecutable</key><string>ClockDashboard</string>
+          <key>CFBundleIdentifier</key><string>com.g275600332.clockdashboard</string>
+          <key>CFBundleName</key><string>天气时钟</string>
+          <key>CFBundleDisplayName</key><string>天气时钟</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>1.0</string>
+          <key>CFBundleVersion</key><string>1</string>
+          <key>MinimumOSVersion</key><string>15.0</string>
+          <key>LSRequiresIPhoneOS</key><true/>
+          <key>UIStatusBarHidden</key><true/>
+          <key>UIViewControllerBasedStatusBarAppearance</key><false/>
+          <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+          <key>NSLocationWhenInUseUsageDescription</key><string>用于获取当地天气</string>
+          </dict></plist>
+          PLIST
+          zip -qry ClockDashboard-unsigned.ipa Payload
+          ls -lh ClockDashboard-unsigned.ipa
+          shasum -a 256 ClockDashboard-unsigned.ipa
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete clockdash-ipa-v1 --yes --cleanup-tag || true
+          gh release create clockdash-ipa-v1 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA" --notes "Built from teojs/clock-dashboard for LiveContainer sideloading."
