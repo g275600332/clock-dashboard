@@ -110,7 +110,7 @@ jobs:
           <key>CFBundleDisplayName</key><string>天气时钟</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleShortVersionString</key><string>1.0</string>
-          <key>CFBundleVersion</key><string>3</string>
+          <key>CFBundleVersion</key><string>4</string>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>LSRequiresIPhoneOS</key><true/>
           <key>UIStatusBarHidden</key><true/>
@@ -126,4 +126,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create clockdash-ipa-v3 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v3" --notes "Square corners: zero cornerRadius/masksToBounds on window, root view, WKWebView and scrollView, web frame expanded 4pt."
+          gh release create clockdash-ipa-v4 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v4" --notes "QWeather v1 API (v7 deprecated for new accounts)."
