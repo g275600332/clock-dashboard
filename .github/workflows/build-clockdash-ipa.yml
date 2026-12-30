@@ -1,6 +1,9 @@
 name: Build Clock Dashboard IPA
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/build-clockdash-ipa.yml", "src/api/qweather.ts"]
 permissions:
   contents: write
 jobs:
