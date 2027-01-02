@@ -12,6 +12,11 @@ on:
       - "src/components/Weather.vue"
       - "src/components/settings/WeatherSettings.vue"
       - "src/i18n/locales/**"
+      - "index.html"
+      - "src/views/ClockWeatherView.vue"
+      - "src/views/ClockWeatherViewCompact.vue"
+      - "src/components/SettingsDrawer.vue"
+      - "ios-icons/**"
 permissions:
   contents: write
 jobs:
@@ -35,6 +40,7 @@ jobs:
         run: |
           mkdir -p Payload/ClockDashboard.app
           cp -R dist/. Payload/ClockDashboard.app/
+          cp ios-icons/*.png Payload/ClockDashboard.app/
           cat > main.swift <<'SWIFT'
           import UIKit
           import WebKit
@@ -121,7 +127,20 @@ jobs:
           <key>CFBundleDisplayName</key><string>天气时钟</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleShortVersionString</key><string>1.0</string>
-          <key>CFBundleVersion</key><string>5</string>
+          <key>CFBundleVersion</key><string>6</string>
+          <key>CFBundleIconName</key><string>AppIcon</string>
+          <key>CFBundleIcons</key><dict>
+          <key>CFBundlePrimaryIcon</key><dict>
+          <key>CFBundleIconFiles</key><array><string>AppIcon60x60</string><string>AppIcon76x76</string><string>AppIcon83.5x83.5</string></array>
+          <key>CFBundleIconName</key><string>AppIcon</string>
+          </dict>
+          </dict>
+          <key>CFBundleIcons~ipad</key><dict>
+          <key>CFBundlePrimaryIcon</key><dict>
+          <key>CFBundleIconFiles</key><array><string>AppIcon60x60</string><string>AppIcon76x76</string><string>AppIcon83.5x83.5</string></array>
+          <key>CFBundleIconName</key><string>AppIcon</string>
+          </dict>
+          </dict>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>LSRequiresIPhoneOS</key><true/>
           <key>UIStatusBarHidden</key><true/>
@@ -137,4 +156,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create clockdash-ipa-v5 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v5" --notes "Wind scale replaces UV index in the environment grid."
+          gh release create clockdash-ipa-v6 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v6" --notes "修复横屏不居中（viewport-fit=cover + 安全区适配）并新增 iOS App 图标。"

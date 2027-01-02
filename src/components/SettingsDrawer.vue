@@ -143,6 +143,12 @@ function closeDrawer() {
 </template>
 
 <style scoped>
+.drawer-content {
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  padding-right: calc(0.5rem + env(safe-area-inset-right));
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  padding-left: calc(0.5rem + env(safe-area-inset-left));
+}
 .cubic-bezier {
   transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }

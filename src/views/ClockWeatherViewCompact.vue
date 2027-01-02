@@ -55,7 +55,7 @@ watch(idle, (newIdle) => {
   >
     <button
       :class="{ 'opacity-0': !showSettingsButton }"
-      class="absolute top-6 right-6 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 hover:rotate-90" @click="openSettings"
+      class="settings-button absolute top-6 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 hover:rotate-90" @click="openSettings"
     >
       <Settings class="w-6 h-6 text-white" />
     </button>
@@ -132,6 +132,10 @@ watch(idle, (newIdle) => {
 </template>
 
 <style scoped>
+.settings-button {
+  right: calc(1.5rem + env(safe-area-inset-right));
+}
+
 .compact-clock-weather-view {
   font-family:
     system-ui,
