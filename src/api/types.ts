@@ -3,6 +3,9 @@ export interface WeatherApiResponse {
     temperature_2m: number
     rain: number
     wind_speed_10m: number
+    wind_direction_10m?: number
+    wind_scale?: number
+    wind_direction?: string
     is_day: number
     apparent_temperature: number
     showers: number

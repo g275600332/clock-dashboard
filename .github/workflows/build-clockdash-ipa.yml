@@ -3,7 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/build-clockdash-ipa.yml", "src/api/qweather.ts"]
+    paths:
+      - ".github/workflows/build-clockdash-ipa.yml"
+      - "src/api/qweather.ts"
+      - "src/api/types.ts"
+      - "src/api/weather.ts"
+      - "src/utils/wind.ts"
+      - "src/components/Weather.vue"
+      - "src/components/settings/WeatherSettings.vue"
+      - "src/i18n/locales/**"
 permissions:
   contents: write
 jobs:
@@ -113,7 +121,7 @@ jobs:
           <key>CFBundleDisplayName</key><string>天气时钟</string>
           <key>CFBundlePackageType</key><string>APPL</string>
           <key>CFBundleShortVersionString</key><string>1.0</string>
-          <key>CFBundleVersion</key><string>4</string>
+          <key>CFBundleVersion</key><string>5</string>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>LSRequiresIPhoneOS</key><true/>
           <key>UIStatusBarHidden</key><true/>
@@ -129,4 +137,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create clockdash-ipa-v4 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v4" --notes "QWeather v1 API (v7 deprecated for new accounts)."
+          gh release create clockdash-ipa-v5 ClockDashboard-unsigned.ipa --title "Clock Dashboard unsigned IPA v5" --notes "Wind scale replaces UV index in the environment grid."

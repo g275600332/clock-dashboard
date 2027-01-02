@@ -99,7 +99,7 @@
     "humidity": "相对湿度",
     "airQuality": "空气质量（美国 AQI）",
     "feelsLike": "体感温度",
-    "uv": "紫外线指数",
+    "uv": "风力等级",
     "refreshNow": "立即刷新天气",
     "dataSource": "数据来源",
     "openMeteo": "Open-Meteo",

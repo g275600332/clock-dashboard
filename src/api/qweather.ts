@@ -1,5 +1,6 @@
 import type { AirQualityApiResponse, WeatherApiResponse } from './types'
 import { mapQweatherIconToWmo } from '../utils/weather'
+import { compassToChineseDirection, degreesToChineseDirection, resolveWindScale } from '../utils/wind'
 
 interface QweatherValue { value: number, unit?: string }
 interface QweatherCurrentResponse {
@@ -7,7 +8,12 @@ interface QweatherCurrentResponse {
   temperature?: QweatherValue
   feelsLike?: QweatherValue
   humidity?: number
-  wind?: { speed?: QweatherValue }
+  wind?: {
+    speed?: QweatherValue
+    scale?: number | QweatherValue
+    direction?: string | { compass?: string, degree?: number }
+    compass?: string
+  }
   precipitation?: { amount?: QweatherValue }
   error?: { status?: number, title?: string, detail?: string }
 }
@@ -133,6 +139,14 @@ export async function fetchQweatherWeatherData(
   if (!nowRes.temperature) throw new Error('QWeather API error: empty now data')
   const temp = nowRes.temperature.value
   const precip = nowRes.precipitation?.amount?.value || 0
+  const windSpeedKmh = (nowRes.wind?.speed?.value || 0) * 3.6
+  const windScale = resolveWindScale(nowRes.wind?.scale, windSpeedKmh)
+  const windDirectionObj = typeof nowRes.wind?.direction === 'object' ? nowRes.wind.direction : undefined
+  const compassCode = typeof nowRes.wind?.direction === 'string'
+    ? nowRes.wind.direction
+    : windDirectionObj?.compass || nowRes.wind?.compass
+  const windDirection = compassToChineseDirection(compassCode)
+    || degreesToChineseDirection(windDirectionObj?.degree)
   const precipitationProbability = Array.from({ length: 24 }, () => 0)
   const uvIndex = Array.from({ length: 24 }, () => Number(dailyList[0]?.uvIndexMax || 0))
   const hourlyTemp = Array.from({ length: 24 }, () => temp)
@@ -151,7 +165,9 @@ export async function fetchQweatherWeatherData(
     current: {
       temperature_2m: temp,
       rain: precip,
-      wind_speed_10m: (nowRes.wind?.speed?.value || 0) * 3.6,
+      wind_speed_10m: windSpeedKmh,
+      wind_scale: windScale,
+      wind_direction: windDirection,
       is_day: isDaytime(today?.astro?.sunrise, today?.astro?.sunset) ? 1 : 0,
       apparent_temperature: nowRes.feelsLike?.value ?? temp,
       showers: precip,

@@ -99,7 +99,7 @@
     "humidity": "Humidity",
     "airQuality": "Air Quality (US AQI)",
     "feelsLike": "Feels Like",
-    "uv": "UV Index",
+    "uv": "Wind Scale",
     "refreshNow": "Refresh Weather Now",
     "dataSource": "Data Source",
     "openMeteo": "Open-Meteo",

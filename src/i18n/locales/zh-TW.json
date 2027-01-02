@@ -99,7 +99,7 @@
     "humidity": "相對濕度",
     "airQuality": "空氣品質（美國 AQI）",
     "feelsLike": "體感溫度",
-    "uv": "紫外線指數",
+    "uv": "風力等級",
     "refreshNow": "立即更新天氣",
     "dataSource": "資料來源",
     "openMeteo": "Open-Meteo",

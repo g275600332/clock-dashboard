@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Droplets, Leaf, PersonStanding, Sun } from 'lucide-vue-next'
+import { Droplets, Leaf, PersonStanding, Wind } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -121,12 +121,17 @@ onUnmounted(() => {
           <Leaf class="environment-data-icon text-green-300/60 flex-shrink-0 ml-1" />
         </div>
 
-        <!-- 紫外线 -->
-        <div id="uv-val" class="flex flex-row items-center justify-end">
-          <span>
-            {{ weatherData ? Math.round(weatherData.hourly.uv_index[weatherData.current_hour_index]) : '--' }}
-          </span>
-          <Sun class="environment-data-icon text-purple-500/60 flex-shrink-0 ml-1" />
+        <!-- 风力 -->
+        <div id="wind-val" class="flex flex-row items-center justify-end">
+          <div class="flex items-start">
+            <span>
+              {{ weatherData && weatherData.current.wind_scale !== undefined && weatherData.current.wind_scale !== null ? `${weatherData.current.wind_scale}级` : '--' }}
+            </span>
+            <span v-if="weatherData?.current?.wind_direction" id="wind-direction" class="opacity-60 whitespace-nowrap">
+              {{ weatherData.current.wind_direction }}
+            </span>
+          </div>
+          <Wind class="environment-data-icon text-teal-300/60 flex-shrink-0 ml-1" />
         </div>
       </div>
     </div>
@@ -202,7 +207,8 @@ onUnmounted(() => {
   margin-bottom: 1.5vh;
 }
 
-#aqi-label {
+#aqi-label,
+#wind-direction {
   font-size: 2vh;
   line-height: 1.1;
 }

@@ -6,7 +6,7 @@ import {
   Leaf,
   PersonStanding,
   RefreshCw,
-  Sun,
+  Wind,
 } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
@@ -322,7 +322,7 @@ defineExpose({ save, reset })
           <span class="text-sm text-white/80">{{ t('weatherSettings.feelsLike') }}</span>
         </div>
         <div class="flex items-center space-x-3 flex-1 whitespace-nowrap p-2">
-          <Sun class="w-5 h-5 text-purple-500/60 flex-shrink-0" />
+          <Wind class="w-5 h-5 text-teal-300/60 flex-shrink-0" />
           <span class="text-sm text-white/80">{{ t('weatherSettings.uv') }}</span>
         </div>
       </div>
